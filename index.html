@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매력도 진단: 당신은 그의 '안식처'인가?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Noto+Sans+KR:wght@300;500;700&display=swap');
+
+        body {
+            background-color: #0d0d0d;
+            color: #d4d4d4;
+            font-family: 'Noto Sans KR', 'Courier Prime', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #ffd700; /* Gold */
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .analog-box {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            padding: 30px 20px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #f0f0f0;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: #222;
+            border: 1px solid #555;
+            color: #bbb;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .options button:hover {
+            background: #ffd700;
+            color: #000;
+            border-color: #ffd700;
+        }
+
+        .result-area {
+            display: none;
+            text-align: left;
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #ccc;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            background: #111;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #ffd700;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* 광고 영역 */
+        .ad-wrapper {
+            margin: 20px 0;
+            padding: 10px;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+            background: #000;
+        }
+
+        .disclaimer {
+            font-size: 0.7rem;
+            color: #555;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .loading {
+            display: none;
+            font-size: 1.1rem;
+            color: #ffd700;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>MARRIAGE_MATERIAL_TEST</h1>
+        
+        <div class="progress">
+            <div class="progress-bar" id="p-bar"></div>
+        </div>
+
+        <div class="analog-box" id="main-box">
+            <div id="intro">
+                <p class="question">그 남자가 당신에게 정착하고 싶어 할까요?</p>
+                <p style="font-size:0.9rem; color:#888; margin-bottom:30px;">나이 든 남자가 여자를 고르는 기준은 '외모'가 아닙니다.<br>당신이 '안식처'인지 '전쟁터'인지 확인하세요.</p>
+                <div class="options">
+                    <button onclick="start()">진단 시작 (Start Diagnosis)</button>
+                </div>
+            </div>
+
+            <div id="quiz" style="display:none;">
+                <div class="question" id="q-text"></div>
+                <div class="options" id="opts"></div>
+            </div>
+
+            <div id="loading" class="loading">
+                Analyzing Emotional Stability...
+            </div>
+
+            <div id="result" class="result-area">
+                <div class="result-title" id="r-title"></div>
+                <div class="result-desc" id="r-desc"></div>
+                <button onclick="location.reload()" style="width:100%; padding:15px; background:#ffd700; border:none; color:#000; font-weight:bold; cursor:pointer;">처음으로 돌아가기</button>
+            </div>
+        </div>
+
+        <div class="ad-wrapper">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+                new PartnersCoupang.G({
+                    "id": 934700,
+                    "trackingCode": "AF6743075",
+                    "subId": null,
+                    "template": "carousel",
+                    "width": "100%",
+                    "height": "140"
+                });
+            </script>
+            <div class="disclaimer">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+        </div>
+    </div>
+
+    <script>
+        const qData = [
+            { q: "1. 그가 약속 시간에 20분 늦었다. 당신의 반응은?", a: [{t: "일단 똥씹은 표정으로 이유를 추궁한다.", s: 0}, {t: "\"무슨 일 있었어?\" 걱정부터 한다.", s: 10}, {t: "\"나도 방금 왔어\"라며 쿨하게 넘긴다.", s: 5}] },
+            { q: "2. 차 안에서 대화가 끊겨 정적이 흐를 때?", a: [{t: "어색해서 아무 말이나 계속 던진다.", s: 0}, {t: "핸드폰을 보며 딴짓을 한다.", s: 5}, {t: "그냥 편안하게 창밖을 보며 침묵을 즐긴다.", s: 10}] },
+            { q: "3. 그가 주말에 집에서 쉬고 싶다고 한다면?", a: [{t: "\"오랜만에 보는 건데?\"라며 밖으로 끄집어낸다.", s: 0}, {t: "서운하지만 알겠다고 한다.", s: 5}, {t: "\"잘됐네, 나도 넷플릭스 보고 싶었어\"라며 눕는다.", s: 10}] },
+            { q: "4. 그가 촌스러운 옷을 입고 나왔을 때?", a: [{t: "\"그게 뭐야? 제발 좀 버려\"라고 지적한다.", s: 0}, {t: "다음 선물로 예쁜 옷을 사준다.", s: 10}, {t: "그냥 그 사람 스타일이니 신경 안 쓴다.", s: 5}] },
+            { q: "5. 그가 회사 일로 힘들어하며 짜증을 낼 때?", a: [{t: "\"왜 나한테 화풀이야?\"라며 같이 화낸다.", s: 0}, {t: "조용히 맛있는 밥을 차려주거나 술 한잔 따라준다.", s: 10}, {t: "논리적으로 해결책을 제시하려 한다.", s: 5}] },
+            { q: "6. 연락이 평소보다 뜸해졌을 때?", a: [{t: "카톡 폭탄을 보내거나 전화를 계속 건다.", s: 0}, {t: "\"바쁜가 보네\" 하고 내 할 일 한다.", s: 10}, {t: "프사를 의미심장하게 바꾼다.", s: 0}] },
+            { q: "7. 그가 옛날 무용담(허세)을 늘어놓을 때?", a: [{t: "\"그만 좀 해\"라며 말을 자른다.", s: 0}, {t: "영혼 없이 \"아 진짜?\"만 반복한다.", s: 5}, {t: "눈을 맞추며 흥미롭게 들어준다.", s: 10}] },
+            { q: "8. 싸울 때 당신의 스타일은?", a: [{t: "과거 잘못까지 다 꺼내서 끝장을 본다.", s: 0}, {t: "일단 자리를 피하고 감정을 식힌다.", s: 10}, {t: "울면서 감정에 호소한다.", s: 5}] },
+            { q: "9. 그가 회식 후 술에 취해 전화를 걸었다면?", a: [{t: "자는데 깨웠다고 짜증 낸다.", s: 0}, {t: "빨리 들어가라고 잔소리한다.", s: 5}, {t: "귀엽게 받아주고 조심히 가라고 한다.", s: 10}] },
+            { q: "10. 당신은 혼자서도 잘 노는 편인가?", a: [{t: "아니오. 남친 없으면 심심해 죽는다.", s: 0}, {t: "적당히 논다.", s: 5}, {t: "너무 잘 논다. 혼자만의 시간이 필수다.", s: 10}] }
+        ];
+
+        let idx = 0;
+        let score = 0;
+
+        function start() {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            showQ();
+        }
+
+        function showQ() {
+            if (idx >= qData.length) {
+                showRes();
+                return;
+            }
+            const data = qData[idx];
+            document.getElementById('q-text').innerText = data.q;
+            document.getElementById('p-bar').style.width = ((idx / qData.length) * 100) + '%';
+            
+            let html = '';
+            data.a.forEach(opt => {
+                html += `<button onclick="next(${opt.s})">${opt.t}</button>`;
+            });
+            document.getElementById('opts').innerHTML = html;
+        }
+
+        function next(s) {
+            score += s;
+            idx++;
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('quiz').style.display = 'block';
+                showQ();
+            }, 400); // 짧은 로딩
+        }
+
+        function showRes() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('p-bar').style.width = '100%';
+            document.getElementById('loading').innerText = "CALCULATING...";
+            document.getElementById('loading').style.display = 'block';
+
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('result').style.display = 'block';
+
+                let t, d;
+                if (score >= 80) {
+                    t = "🏆 결과: 완벽한 '안식처' (결혼 프리패스상)";
+                    d = "당신은 그에게 '집'보다 편안한 존재입니다.\n\n나이 든 남자가 평생을 찾아 헤맨 이상형에 가깝습니다. 감정적으로 안정되어 있고, 그를 있는 그대로 존중해줍니다. 그는 당신 곁에 있을 때 비로소 갑옷을 벗고 쉴 수 있다고 느낍니다. 놓치지 않으려 필사적일 겁니다.";
+                } else if (score >= 40) {
+                    t = "⚖️ 결과: 매력적이지만 가끔 피곤한 '애인'";
+                    d = "연애하기엔 좋지만, 결혼을 생각하면 망설여지는 유형입니다.\n\n평소엔 좋지만 갈등 상황에서 감정을 쏟아내거나 상대를 바꾸려 하는 경향이 있네요. 조금만 더 '방관자'의 태도를 취해보세요. 그를 믿고 놔둘수록 그는 당신에게 더 깊이 의지할 것입니다.";
+                } else {
+                    t = "💣 결과: 피하고 싶은 '전쟁터'";
+                    d = "냉정하게 말해서, 그는 당신과의 만남을 '업무의 연장'으로 느낄 수 있습니다.\n\n감정 기복이 심하고 요구사항이 많아 그를 지치게 합니다. 남자는 피곤하면 동굴로 숨거나 도망갑니다. 오래가는 관계를 원한다면 당신의 감정부터 스스로 케어하는 연습이 필요합니다.";
+                }
+                
+                document.getElementById('r-title').innerText = t;
+                document.getElementById('r-desc').innerText = d;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
